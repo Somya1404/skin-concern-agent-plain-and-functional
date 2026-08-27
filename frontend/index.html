@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concern — skincare, matched to what's actually in it</title>
+<style>
+  :root {
+    --sage: #6b7a5e;
+    --sage-dark: #4a5640;
+    --cream: #f7f5ef;
+    --clay: #b8876a;
+    --ink: #2b2a26;
+    --line: #ddd8ca;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    min-height: 100vh;
+  }
+  header {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  header h1 {
+    font-size: 22px;
+    letter-spacing: 0.02em;
+    margin: 0;
+    font-weight: 600;
+  }
+  header .tag {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--sage-dark);
+    border: 1px solid var(--sage);
+    padding: 4px 8px;
+    border-radius: 20px;
+  }
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  .intro {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #6b6a63;
+    font-size: 14px;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+  .query-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  #queryInput {
+    flex: 1;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink);
+  }
+  #queryInput:focus { outline: 2px solid var(--sage); outline-offset: 1px; }
+  .budget-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    color: #6b6a63;
+    margin-bottom: 20px;
+  }
+  #budgetInput {
+    width: 100px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+  }
+  button.primary {
+    background: var(--sage-dark);
+    color: white;
+    border: none;
+    padding: 14px 22px;
+    border-radius: 8px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  button.primary:hover { background: var(--sage); }
+  button.primary:disabled { background: #b8b6a9; cursor: default; }
+
+  #results { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .card .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .card .name { font-size: 17px; font-weight: 600; }
+  .card .brand { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #8a8878; text-transform: uppercase; letter-spacing: 0.06em; }
+  .card .price { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 15px; color: var(--clay); font-weight: 600; white-space: nowrap; }
+  .card .why { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13.5px; line-height: 1.6; color: #4d4c46; margin: 10px 0 14px; }
+  .card .actions { display: flex; gap: 10px; }
+  .btn-confirm, .btn-cancel {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid var(--line);
+  }
+  .btn-confirm { background: var(--sage-dark); color: white; border: none; }
+  .btn-confirm:hover { background: var(--sage); }
+  .btn-cancel { background: transparent; color: #6b6a63; }
+  .card .outcome {
+    margin-top: 10px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 6px;
+  }
+  .outcome.confirmed { background: #eef3ea; color: var(--sage-dark); }
+  .outcome.declined { background: #f2f1ea; color: #6b6a63; }
+  .outcome.error { background: #fbeeea; color: #9c4a30; }
+
+  .clarify, .no-match {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: var(--card);
+    border: 1px solid var(--clay);
+    border-left: 3px solid var(--clay);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .audit-toggle {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px;
+    color: #8a8878;
+    margin-top: 40px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  #auditLog {
+    display: none;
+    margin-top: 12px;
+    background: #fdfcf9;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    max-height: 260px;
+    overflow-y: auto;
+    font-family: 'SF Mono', Consolas, monospace;
+    font-size: 11.5px;
+    color: #6b6a63;
+    line-height: 1.7;
+  }
+  .loading { font-family: 'Helvetica Neue', Arial, sans-serif; color: #8a8878; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Concern</h1>
+  <span class="tag">Test Mode</span>
+</header>
+
+<main>
+  <p class="intro">Describe a skin concern in your own words. Every match is pulled from the actual catalog — nothing recommended here is invented — and nothing is ever purchased without you confirming it first.</p>
+
+  <div class="query-box">
+    <input id="queryInput" type="text" placeholder="e.g. my skin gets oily by afternoon and I get bumpy texture near my jaw" />
+  </div>
+  <div class="budget-row">
+    <label for="budgetInput">Budget cap (optional):</label>
+    <input id="budgetInput" type="number" placeholder="₹" />
+    <button class="primary" id="askBtn" onclick="askAgent()">Find matches</button>
+  </div>
+
+  <div id="results"></div>
+
+  <div class="audit-toggle" onclick="toggleAudit()">View audit trail</div>
+  <div id="auditLog"></div>
+</main>
+
+<script>
+const API = window.location.origin;
+
+async function askAgent() {
+  const query = document.getElementById('queryInput').value.trim();
+  if (!query) return;
+  const budget = document.getElementById('budgetInput').value;
+  const resultsEl = document.getElementById('results');
+  const btn = document.getElementById('askBtn');
+  btn.disabled = true;
+  resultsEl.innerHTML = '<p class="loading">Searching the catalog…</p>';
+
+  try {
+    const res = await fetch(`${API}/recommend`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({query, budget_inr: budget ? parseInt(budget) : null})
+    });
+    const data = await res.json();
+    renderResults(data);
+  } catch (e) {
+    resultsEl.innerHTML = `<p class="loading">Couldn't reach the backend — is it running? (${e})</p>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderResults(data) {
+  const resultsEl = document.getElementById('results');
+  resultsEl.innerHTML = '';
+
+  if (data.status === 'needs_clarification') {
+    resultsEl.innerHTML = `<div class="clarify"><strong>Before I recommend anything —</strong><br>${data.question}</div>`;
+    return;
+  }
+  if (data.status === 'no_match') {
+    resultsEl.innerHTML = `<div class="no-match">${data.message}</div>`;
+    return;
+  }
+  if (data.status !== 'ok') {
+    resultsEl.innerHTML = `<div class="no-match">Something went wrong.</div>`;
+    return;
+  }
+
+  data.results.forEach(product => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="top-row">
+        <div>
+          <div class="brand">${product.brand}</div>
+          <div class="name">${product.name}</div>
+        </div>
+        <div class="price">₹${product.price_inr}</div>
+      </div>
+      <div class="why">${product.why}</div>
+      <div class="actions">
+        <button class="btn-confirm" onclick="confirmPurchase('${product.product_id}', true, this)">Confirm purchase</button>
+        <button class="btn-cancel" onclick="confirmPurchase('${product.product_id}', false, this)">No thanks</button>
+      </div>
+      <div class="outcome-slot"></div>
+    `;
+    resultsEl.appendChild(card);
+  });
+}
+
+async function confirmPurchase(productId, confirmed, btnEl) {
+  const card = btnEl.closest('.card');
+  const slot = card.querySelector('.outcome-slot');
+  card.querySelectorAll('button').forEach(b => b.disabled = true);
+  slot.innerHTML = `<div class="outcome">Processing…</div>`;
+
+  try {
+    const res = await fetch(`${API}/confirm`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({product_id: productId, user_confirmed: confirmed})
+    });
+    const data = await res.json();
+    if (data.status === 'confirmed') {
+      slot.innerHTML = `<div class="outcome confirmed">✓ ${data.message}${data.payment_link_url ? `<br><a href="${data.payment_link_url}" target="_blank">${data.payment_link_url}</a>` : ''}</div>`;
+    } else if (data.status === 'declined') {
+      slot.innerHTML = `<div class="outcome declined">${data.message}</div>`;
+    } else {
+      slot.innerHTML = `<div class="outcome error">${data.message}</div>`;
+    }
+  } catch (e) {
+    slot.innerHTML = `<div class="outcome error">Couldn't reach the backend.</div>`;
+  }
+}
+
+let auditVisible = false;
+async function toggleAudit() {
+  const el = document.getElementById('auditLog');
+  auditVisible = !auditVisible;
+  el.style.display = auditVisible ? 'block' : 'none';
+  if (!auditVisible) return;
+
+  el.innerHTML = 'Loading…';
+  try {
+    const res = await fetch(`${API}/audit-log`);
+    const data = await res.json();
+    el.innerHTML = data.events.slice().reverse().map(ev =>
+      `${ev.timestamp} — ${ev.event}${ev.product_id ? ' — ' + ev.product_id : ''}`
+    ).join('<br>') || 'No events yet.';
+  } catch (e) {
+    el.innerHTML = 'Could not load audit log.';
+  }
+}
+
+document.getElementById('queryInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') askAgent();
+});
+</script>
+
+</body>
+</html>
